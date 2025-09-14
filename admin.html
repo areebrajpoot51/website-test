@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Ladies Fashion Fabric</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .glass-effect {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .sidebar-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(4px);
+        }
+        .sidebar-item {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .drag-area {
+            border: 2px dashed #d1d5db;
+            transition: all 0.3s ease;
+        }
+        .drag-area.drag-over {
+            border-color: #8b5cf6;
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="shield-check" class="w-8 h-8 text-white"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800">Admin Login</h2>
+                <p class="text-gray-600 mt-2">Enter your credentials to access the admin panel</p>
+            </div>
+            
+            <form id="loginForm" class="space-y-6">
+                <div>
+                    <label for="username" class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                    <input type="text" id="username" name="username" required 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-colors"
+                           placeholder="Enter your username">
+                </div>
+                
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                    <input type="password" id="password" name="password" required 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-colors"
+                           placeholder="Enter your password">
+                </div>
+                
+                <button type="submit" 
+                        class="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white py-3 px-6 rounded-lg hover:from-purple-700 hover:to-pink-700 transition-all duration-300 font-semibold">
+                    Login to Admin Panel
+                </button>
+            </form>
+            
+            <div class="mt-6 text-center">
+                <p class="text-sm text-gray-500">Demo Credentials:</p>
+                <p class="text-xs text-gray-400">Super Admin: admin / admin123</p>
+                <p class="text-xs text-gray-400">Admin: john / john123</p>
+                <p class="text-xs text-gray-400">Moderator: jane / jane123</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Admin Panel -->
+    <div id="adminPanel" class="hidden min-h-screen flex">
+        <!-- Sidebar -->
+        <div class="w-64 gradient-bg text-white flex flex-col">
+            <div class="p-6 border-b border-white border-opacity-20">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
+                        <i data-lucide="sparkles" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold">Admin Panel</h1>
+                        <p class="text-sm opacity-80">Ladies Fashion Fabric</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="flex-1 p-4">
+                <ul class="space-y-2">
+                    <li>
+                        <button onclick="showSection('dashboard')" class="sidebar-item w-full text-left px-4 py-3 rounded-lg flex items-center gap-3">
+                            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                            Dashboard
+                        </button>
+                    </li>
+                    <li>
+                        <button onclick="showSection('products')" class="sidebar-item w-full text-left px-4 py-3 rounded-lg flex items-center gap-3">
+                            <i data-lucide="package" class="w-5 h-5"></i>
+                            Products
+                        </button>
+                    </li>
+                    <li>
+                        <button onclick="showSection('categories')" class="sidebar-item w-full text-left px-4 py-3 rounded-lg flex items-center gap-3">
+                            <i data-lucide="folder" class="w-5 h-5"></i>
+                            Categories
+                        </button>
+                    </li>
+                    <li id="adminManagementNav" class="hidden">
+                        <button onclick="showSection('admins')" class="sidebar-item w-full text-left px-4 py-3 rounded-lg flex items-center gap-3">
+                            <i data-lucide="users" class="w-5 h-5"></i>
+                            Admin Management
+                        </button>
+                    </li>
+                    <li>
+                        <button onclick="showSection('settings')" class="sidebar-item w-full text-left px-4 py-3 rounded-lg flex items-center gap-3">
+                            <i data-lucide="settings" class="w-5 h-5"></i>
+                            Settings
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="p-4 border-t border-white border-opacity-20">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                        <i data-lucide="user" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="font-semibold" id="currentUserName">Admin</p>
+                        <p class="text-sm opacity-80" id="currentUserRole">Administrator</p>
+                    </div>
+                </div>
+                <button onclick="logout()" class="w-full bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded-lg flex items-center gap-2 transition-colors">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    Logout
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col">
+            <!-- Header -->
+            <header class="bg-white shadow-sm border-b px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <h2 id="pageTitle" class="text-2xl font-bold text-gray-800">Dashboard</h2>
+                    <div class="flex items-center gap-4">
+                        <div class="text-sm text-gray-600">
+                            <span id="currentDateTime"></span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <main class="flex-1 p-6 overflow-y-auto">
+                <!-- Dashboard Section -->
+                <div id="dashboardSection" class="section">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-600">Total Products</p>
+                                    <p class="text-3xl font-bold text-gray-900" id="totalProducts">0</p>
+                                </div>
+                                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                    <i data-lucide="package" class="w-6 h-6 text-blue-600"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-600">Categories</p>
+                                    <p class="text-3xl font-bold text-gray-900" id="totalCategories">0</p>
+                                </div>
+                                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <i data-lucide="folder" class="w-6 h-6 text-green-600"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-600">Active Admins</p>
+                                    <p class="text-3xl font-bold text-gray-900" id="totalAdmins">0</p>
+                                </div>
+                                <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                                    <i data-lucide="users" class="w-6 h-6 text-purple-600"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-600">System Status</p>
+                                    <p class="text-lg font-bold text-green-600">Online</p>
+                                </div>
+                                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <i data-lucide="activity" class="w-6 h-6 text-green-600"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Recent Activity</h3>
+                        <div class="space-y-4" id="recentActivity">
+                            <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-lg">
+                                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                    <i data-lucide="plus" class="w-5 h-5 text-blue-600"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-800">System initialized</p>
+                                    <p class="text-sm text-gray-600">Admin panel is ready to use</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Products Section -->
+                <div id="productsSection" class="section hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-semibold text-gray-800">Product Management</h3>
+                        <button onclick="showAddProductForm()" class="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-6 py-3 rounded-lg hover:from-purple-700 hover:to-pink-700 transition-all duration-300 flex items-center gap-2">
+                            <i data-lucide="plus" class="w-5 h-5"></i>
+                            Add New Product
+                        </button>
+                    </div>
+                    
+                    <!-- Add Product Form -->
+                    <div id="addProductForm" class="hidden bg-white rounded-xl shadow-lg p-6 mb-6">
+                        <h4 class="text-lg font-semibold text-gray-800 mb-4">Add New Product</h4>
+                        <form id="productForm" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="productName" class="block text-sm font-medium text-gray-700 mb-2">Product Name *</label>
+                                <input type="text" id="productName" name="productName" required 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                            </div>
+                            
+                            <div>
+                                <label for="productPrice" class="block text-sm font-medium text-gray-700 mb-2">Price (PKR) *</label>
+                                <input type="number" id="productPrice" name="productPrice" required min="0" step="0.01"
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                            </div>
+                            
+                            <div>
+                                <label for="productCategory" class="block text-sm font-medium text-gray-700 mb-2">Category *</label>
+                                <select id="productCategory" name="productCategory" required 
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                                    <option value="">Select Category</option>
+                                    <option value="Silk">Silk</option>
+                                    <option value="Cotton">Cotton</option>
+                                    <option value="Chiffon">Chiffon</option>
+                                    <option value="Organza">Organza</option>
+                                    <option value="Lawn">Lawn</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label for="productStock" class="block text-sm font-medium text-gray-700 mb-2">Stock Quantity *</label>
+                                <input type="number" id="productStock" name="productStock" required min="0"
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                            </div>
+                            
+                            <div class="md:col-span-2">
+                                <label for="productDescription" class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                                <textarea id="productDescription" name="productDescription" rows="4"
+                                          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"></textarea>
+                            </div>
+                            
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Product Images</label>
+                                <div id="imageUploadArea" class="drag-area border-2 border-dashed border-gray-300 rounded-lg p-8 text-center cursor-pointer hover:border-purple-500 transition-colors">
+                                    <div class="flex flex-col items-center">
+                                        <i data-lucide="upload" class="w-12 h-12 text-gray-400 mb-4"></i>
+                                        <p class="text-lg font-medium text-gray-600 mb-2">Drop images here or click to upload</p>
+                                        <p class="text-sm text-gray-500">Support: JPG, PNG, WebP (Max 5MB each)</p>
+                                    </div>
+                                    <input type="file" id="imageInput" multiple accept="image/*" class="hidden">
+                                </div>
+                                <div id="imagePreview" class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+                            </div>
+                            
+                            <div class="md:col-span-2 flex gap-4">
+                                <button type="submit" class="flex-1 bg-gradient-to-r from-green-600 to-green-700 text-white py-3 px-6 rounded-lg hover:from-green-700 hover:to-green-800 transition-all duration-300">
+                                    Add Product
+                                </button>
+                                <button type="button" onclick="hideAddProductForm()" class="flex-1 bg-gray-500 text-white py-3 px-6 rounded-lg hover:bg-gray-600 transition-colors">
+                                    Cancel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- Products List -->
+                    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                        <div class="p-6 border-b border-gray-200">
+                            <h4 class="text-lg font-semibold text-gray-800">All Products</h4>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stock</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productsTableBody" class="bg-white divide-y divide-gray-200">
+                                    <!-- Products will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Categories Section -->
+                <div id="categoriesSection" class="section hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-semibold text-gray-800">Category Management</h3>
+                        <button onclick="showAddCategoryForm()" class="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-6 py-3 rounded-lg hover:from-purple-700 hover:to-pink-700 transition-all duration-300 flex items-center gap-2">
+                            <i data-lucide="plus" class="w-5 h-5"></i>
+                            Add Category
+                        </button>
+                    </div>
+                    
+                    <!-- Add Category Form -->
+                    <div id="addCategoryForm" class="hidden bg-white rounded-xl shadow-lg p-6 mb-6">
+                        <h4 class="text-lg font-semibold text-gray-800 mb-4">Add New Category</h4>
+                        <form id="categoryForm" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="categoryName" class="block text-sm font-medium text-gray-700 mb-2">Category Name *</label>
+                                <input type="text" id="categoryName" name="categoryName" required 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                            </div>
+                            
+                            <div>
+                                <label for="categoryDescription" class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                                <input type="text" id="categoryDescription" name="categoryDescription"
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                            </div>
+                            
+                            <div class="md:col-span-2 flex gap-4">
+                                <button type="submit" class="flex-1 bg-gradient-to-r from-green-600 to-green-700 text-white py-3 px-6 rounded-lg hover:from-green-700 hover:to-green-800 transition-all duration-300">
+                                    Add Category
+                                </button>
+                                <button type="button" onclick="hideAddCategoryForm()" class="flex-1 bg-gray-500 text-white py-3 px-6 rounded-lg hover:bg-gray-600 transition-colors">
+                                    Cancel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- Categories Grid -->
+                    <div id="categoriesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Categories will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Admin Management Section -->
+                <div id="adminsSection" class="section hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-semibold text-gray-800">Administrator Management</h3>
+                        <button onclick="showAddAdminForm()" class="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-6 py-3 rounded-lg hover:from-purple-700 hover:to-pink-700 transition-all duration-300 flex items-center gap-2">
+                            <i data-lucide="user-plus" class="w-5 h-5"></i>
+                            Add Administrator
+                        </button>
+                    </div>
+                    
+                    <!-- Add Admin Form -->
+                    <div id="addAdminForm" class="hidden bg-white rounded-xl shadow-lg p-6 mb-6">
+                        <h4 class="text-lg font-semibold text-gray-800 mb-4">Add New Administrator</h4>
+                        <form id="adminForm" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="adminUsername" class="block text-sm font-medium text-gray-700 mb-2">Username *</label>
+                                <input type="text" id="adminUsername" name="adminUsername" required 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                            </div>
+                            
+                            <div>
+                                <label for="adminPassword" class="block text-sm font-medium text-gray-700 mb-2">Password *</label>
+                                <input type="password" id="adminPassword" name="adminPassword" required 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                            </div>
+                            
+                            <div>
+                                <label for="adminRole" class="block text-sm font-medium text-gray-700 mb-2">Role *</label>
+                                <select id="adminRole" name="adminRole" required 
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                                    <option value="">Select Role</option>
+                                    <option value="admin">Admin</option>
+                                    <option value="moderator">Moderator</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label for="adminEmail" class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                <input type="email" id="adminEmail" name="adminEmail"
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                            </div>
+                            
+                            <div class="md:col-span-2 flex gap-4">
+                                <button type="submit" class="flex-1 bg-gradient-to-r from-green-600 to-green-700 text-white py-3 px-6 rounded-lg hover:from-green-700 hover:to-green-800 transition-all duration-300">
+                                    Add Administrator
+                                </button>
+                                <button type="button" onclick="hideAddAdminForm()" class="flex-1 bg-gray-500 text-white py-3 px-6 rounded-lg hover:bg-gray-600 transition-colors">
+                                    Cancel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- Admins List -->
+                    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                        <div class="p-6 border-b border-gray-200">
+                            <h4 class="text-lg font-semibold text-gray-800">All Administrators</h4>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Username</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminsTableBody" class="bg-white divide-y divide-gray-200">
+                                    <!-- Admins will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Section -->
+                <div id="settingsSection" class="section hidden">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-6">System Settings</h3>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h4 class="text-lg font-semibold text-gray-800 mb-4">Website Settings</h4>
+                            <form id="websiteSettingsForm" class="space-y-4">
+                                <div>
+                                    <label for="siteName" class="block text-sm font-medium text-gray-700 mb-2">Site Name</label>
+                                    <input type="text" id="siteName" name="siteName" value="Ladies Fashion Fabric"
+                                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                                </div>
+                                
+                                <div>
+                                    <label for="siteDescription" class="block text-sm font-medium text-gray-700 mb-2">Site Description</label>
+                                    <textarea id="siteDescription" name="siteDescription" rows="3"
+                                              class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">Premium quality fabrics for ladies fashion</textarea>
+                                </div>
+                                
+                                <div>
+                                    <label for="contactEmail" class="block text-sm font-medium text-gray-700 mb-2">Contact Email</label>
+                                    <input type="email" id="contactEmail" name="contactEmail" value="info@ladiesfashionfabric.com"
+                                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                                </div>
+                                
+                                <div>
+                                    <label for="contactPhone" class="block text-sm font-medium text-gray-700 mb-2">Contact Phone</label>
+                                    <input type="tel" id="contactPhone" name="contactPhone" value="+92-300-1234567"
+                                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                                </div>
+                                
+                                <button type="submit" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white py-3 px-6 rounded-lg hover:from-purple-700 hover:to-pink-700 transition-all duration-300">
+                                    Save Website Settings
+                                </button>
+                            </form>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h4 class="text-lg font-semibold text-gray-800 mb-4">System Information</h4>
+                            <div class="space-y-4">
+                                <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                                    <span class="text-gray-600">Version</span>
+                                    <span class="font-semibold">1.0.0</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                                    <span class="text-gray-600">Last Updated</span>
+                                    <span class="font-semibold" id="lastUpdated">Today</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                                    <span class="text-gray-600">Database Status</span>
+                                    <span class="font-semibold text-green-600">Connected</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2">
+                                    <span class="text-gray-600">Storage Used</span>
+                                    <span class="font-semibold">2.3 MB</span>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-6 pt-6 border-t border-gray-200">
+                                <h5 class="text-md font-semibold text-gray-800 mb-3">Quick Actions</h5>
+                                <div class="space-y-2">
+                                    <button onclick="clearCache()" class="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                                        Clear Cache
+                                    </button>
+                                    <button onclick="exportData()" class="w-full bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors">
+                                        Export Data
+                                    </button>
+                                    <button onclick="backupSystem()" class="w-full bg-orange-600 text-white py-2 px-4 rounded-lg hover:bg-orange-700 transition-colors">
+                                        Backup System
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentUser = null;
+        let products = [];
+        let categories = ['Silk', 'Cotton', 'Chiffon', 'Organza', 'Lawn'];
+        let admins = [
+            { id: 1, username: 'admin', password: 'admin123', role: 'super_admin', email: 'admin@example.com', status: 'active' },
+            { id: 2, username: 'john', password: 'john123', role: 'admin', email: 'john@example.com', status: 'active' },
+            { id: 3, username: 'jane', password: 'jane123', role: 'moderator', email: 'jane@example.com', status: 'active' }
+        ];
+        let selectedImages = [];
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            lucide.createIcons();
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+            loadStoredData();
+            
+            // Setup event listeners
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Login form
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            
+            // Product form
+            document.getElementById('productForm').addEventListener('submit', handleAddProduct);
+            
+            // Category form
+            document.getElementById('categoryForm').addEventListener('submit', handleAddCategory);
+            
+            // Admin form
+            document.getElementById('adminForm').addEventListener('submit', handleAddAdmin);
+            
+            // Website settings form
+            document.getElementById('websiteSettingsForm').addEventListener('submit', handleWebsiteSettings);
+            
+            // Image upload
+            const imageUploadArea = document.getElementById('imageUploadArea');
+            const imageInput = document.getElementById('imageInput');
+            
+            imageUploadArea.addEventListener('click', () => imageInput.click());
+            imageUploadArea.addEventListener('dragover', handleDragOver);
+            imageUploadArea.addEventListener('drop', handleDrop);
+            imageInput.addEventListener('change', handleImageSelect);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const username = formData.get('username');
+            const password = formData.get('password');
+            
+            const user = admins.find(admin => admin.username === username && admin.password === password);
+            
+            if (user) {
+                currentUser = user;
+                document.getElementById('loginModal').classList.add('hidden');
+                document.getElementById('adminPanel').classList.remove('hidden');
+                
+                // Update user info in sidebar
+                document.getElementById('currentUserName').textContent = user.username;
+                document.getElementById('currentUserRole').textContent = getRoleDisplayName(user.role);
+                
+                // Show/hide admin management based on role
+                if (user.role === 'super_admin') {
+                    document.getElementById('adminManagementNav').classList.remove('hidden');
+                }
+                
+                // Load dashboard
+                showSection('dashboard');
+                updateDashboardStats();
+                
+                // Add login activity
+                addRecentActivity('User logged in', `${user.username} logged into the admin panel`);
+            } else {
+                alert('Invalid credentials. Please try again.');
+            }
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                currentUser = null;
+                document.getElementById('adminPanel').classList.add('hidden');
+                document.getElementById('loginModal').classList.remove('hidden');
+                document.getElementById('adminManagementNav').classList.add('hidden');
+                
+                // Reset form
+                document.getElementById('loginForm').reset();
+            }
+        }
+
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName + 'Section').classList.remove('hidden');
+            
+            // Update page title
+            const titles = {
+                'dashboard': 'Dashboard',
+                'products': 'Product Management',
+                'categories': 'Category Management',
+                'admins': 'Administrator Management',
+                'settings': 'System Settings'
+            };
+            document.getElementById('pageTitle').textContent = titles[sectionName];
+            
+            // Load section-specific data
+            switch(sectionName) {
+                case 'dashboard':
+                    updateDashboardStats();
+                    break;
+                case 'products':
+                    loadProducts();
+                    break;
+                case 'categories':
+                    loadCategories();
+                    break;
+                case 'admins':
+                    if (currentUser.role === 'super_admin') {
+                        loadAdmins();
+                    }
+                    break;
+            }
+        }
+
+        function updateDateTime() {
+            const now = new Date();
+            const options = { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric', 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            };
+            document.getElementById('currentDateTime').textContent = now.toLocaleDateString('en-US', options);
+        }
+
+        function updateDashboardStats() {
+            document.getElementById('totalProducts').textContent = products.length;
+            document.getElementById('totalCategories').textContent = categories.length;
+            document.getElementById('totalAdmins').textContent = admins.filter(admin => admin.status === 'active').length;
+        }
+
+        // Product Management Functions
+        function showAddProductForm() {
+            document.getElementById('addProductForm').classList.remove('hidden');
+            document.getElementById('productForm').reset();
+            selectedImages = [];
+            document.getElementById('imagePreview').innerHTML = '';
+        }
+
+        function hideAddProductForm() {
+            document.getElementById('addProductForm').classList.add('hidden');
+        }
+
+        function handleAddProduct(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            
+            const product = {
+                id: Date.now().toString(),
+                name: formData.get('productName'),
+                price: parseFloat(formData.get('productPrice')),
+                category: formData.get('productCategory'),
+                stock: parseInt(formData.get('productStock')),
+                description: formData.get('productDescription'),
+                image: selectedImages.length > 0 ? selectedImages[0] : 'https://images.pexels.com/photos/7679720/pexels-photo-7679720.jpeg?auto=compress&cs=tinysrgb&w=400',
+                images: selectedImages,
+                createdAt: new Date().toISOString()
+            };
+            
+            products.push(product);
+            saveToStorage();
+            loadProducts();
+            hideAddProductForm();
+            updateDashboardStats();
+            
+            addRecentActivity('Product added', `New product "${product.name}" was added to the catalog`);
+            
+            // Trigger storage event to update main website
+            window.dispatchEvent(new Event('storage'));
+            
+            alert('Product added successfully!');
+        }
+
+        function loadProducts() {
+            const tbody = document.getElementById('productsTableBody');
+            tbody.innerHTML = '';
+            
+            products.forEach(product => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <img class="h-12 w-12 rounded-lg object-cover mr-4" src="${product.image}" alt="${product.name}">
+                            <div>
+                                <div class="text-sm font-medium text-gray-900">${product.name}</div>
+                                <div class="text-sm text-gray-500">${product.description ? product.description.substring(0, 50) + '...' : ''}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-purple-100 text-purple-800">
+                            ${product.category}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        PKR ${product.price.toLocaleString()}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        <span class="${product.stock > 10 ? 'text-green-600' : product.stock > 0 ? 'text-yellow-600' : 'text-red-600'}">
+                            ${product.stock} units
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="editProduct('${product.id}')" class="text-indigo-600 hover:text-indigo-900 mr-3">Edit</button>
+                        <button onclick="deleteProduct('${product.id}')" class="text-red-600 hover:text-red-900">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function deleteProduct(productId) {
+            if (confirm('Are you sure you want to delete this product?')) {
+                const productIndex = products.findIndex(p => p.id === productId);
+                if (productIndex > -1) {
+                    const product = products[productIndex];
+                    products.splice(productIndex, 1);
+                    saveToStorage();
+                    loadProducts();
+                    updateDashboardStats();
+                    
+                    addRecentActivity('Product deleted', `Product "${product.name}" was removed from the catalog`);
+                    
+                    // Trigger storage event to update main website
+                    window.dispatchEvent(new Event('storage'));
+                    
+                    alert('Product deleted successfully!');
+                }
+            }
+        }
+
+        function editProduct(productId) {
+            // For now, just show an alert. In a full implementation, you'd show an edit form
+            alert('Edit functionality would be implemented here. For now, you can delete and re-add the product.');
+        }
+
+        // Category Management Functions
+        function showAddCategoryForm() {
+            document.getElementById('addCategoryForm').classList.remove('hidden');
+            document.getElementById('categoryForm').reset();
+        }
+
+        function hideAddCategoryForm() {
+            document.getElementById('addCategoryForm').classList.add('hidden');
+        }
+
+        function handleAddCategory(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            
+            const categoryName = formData.get('categoryName');
+            const categoryDescription = formData.get('categoryDescription');
+            
+            if (!categories.includes(categoryName)) {
+                categories.push(categoryName);
+                saveToStorage();
+                loadCategories();
+                hideAddCategoryForm();
+                updateDashboardStats();
+                
+                addRecentActivity('Category added', `New category "${categoryName}" was created`);
+                
+                alert('Category added successfully!');
+            } else {
+                alert('Category already exists!');
+            }
+        }
+
+        function loadCategories() {
+            const grid = document.getElementById('categoriesGrid');
+            grid.innerHTML = '';
+            
+            categories.forEach(category => {
+                const productCount = products.filter(p => p.category === category).length;
+                
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-xl shadow-lg p-6 card-hover';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-r from-purple-600 to-pink-600 rounded-lg flex items-center justify-center">
+                            <i data-lucide="folder" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <button onclick="deleteCategory('${category}')" class="text-red-600 hover:text-red-800 p-2">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <h4 class="text-lg font-semibold text-gray-800 mb-2">${category}</h4>
+                    <p class="text-gray-600 mb-4">${productCount} products</p>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-gradient-to-r from-purple-600 to-pink-600 h-2 rounded-full" style="width: ${Math.min(productCount * 10, 100)}%"></div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            
+            // Re-create icons for new elements
+            lucide.createIcons();
+        }
+
+        function deleteCategory(categoryName) {
+            const productCount = products.filter(p => p.category === categoryName).length;
+            
+            if (productCount > 0) {
+                alert(`Cannot delete category "${categoryName}" because it has ${productCount} products. Please move or delete the products first.`);
+                return;
+            }
+            
+            if (confirm(`Are you sure you want to delete the category "${categoryName}"?`)) {
+                const index = categories.indexOf(categoryName);
+                if (index > -1) {
+                    categories.splice(index, 1);
+                    saveToStorage();
+                    loadCategories();
+                    updateDashboardStats();
+                    
+                    addRecentActivity('Category deleted', `Category "${categoryName}" was removed`);
+                    
+                    alert('Category deleted successfully!');
+                }
+            }
+        }
+
+        // Admin Management Functions (Super Admin only)
+        function showAddAdminForm() {
+            if (currentUser.role !== 'super_admin') {
+                alert('Only Super Administrators can add new admins.');
+                return;
+            }
+            document.getElementById('addAdminForm').classList.remove('hidden');
+            document.getElementById('adminForm').reset();
+        }
+
+        function hideAddAdminForm() {
+            document.getElementById('addAdminForm').classList.add('hidden');
+        }
+
+        function handleAddAdmin(e) {
+            e.preventDefault();
+            
+            if (currentUser.role !== 'super_admin') {
+                alert('Only Super Administrators can add new admins.');
+                return;
+            }
+            
+            const formData = new FormData(e.target);
+            
+            const admin = {
+                id: Date.now(),
+                username: formData.get('adminUsername'),
+                password: formData.get('adminPassword'),
+                role: formData.get('adminRole'),
+                email: formData.get('adminEmail'),
+                status: 'active',
+                createdAt: new Date().toISOString()
+            };
+            
+            // Check if username already exists
+            if (admins.find(a => a.username === admin.username)) {
+                alert('Username already exists!');
+                return;
+            }
+            
+            admins.push(admin);
+            saveToStorage();
+            loadAdmins();
+            hideAddAdminForm();
+            updateDashboardStats();
+            
+            addRecentActivity('Admin added', `New ${admin.role} "${admin.username}" was added`);
+            
+            alert('Administrator added successfully!');
+        }
+
+        function loadAdmins() {
+            const tbody = document.getElementById('adminsTableBody');
+            tbody.innerHTML = '';
+            
+            admins.forEach(admin => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full flex items-center justify-center mr-4">
+                                <i data-lucide="user" class="w-5 h-5 text-white"></i>
+                            </div>
+                            <div class="text-sm font-medium text-gray-900">${admin.username}</div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getRoleBadgeClass(admin.role)}">
+                            ${getRoleDisplayName(admin.role)}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        ${admin.email || 'N/A'}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${admin.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                            ${admin.status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        ${admin.username !== currentUser.username ? `
+                            <button onclick="toggleAdminStatus(${admin.id})" class="text-indigo-600 hover:text-indigo-900 mr-3">
+                                ${admin.status === 'active' ? 'Deactivate' : 'Activate'}
+                            </button>
+                            <button onclick="deleteAdmin(${admin.id})" class="text-red-600 hover:text-red-900">Delete</button>
+                        ` : '<span class="text-gray-500">Current User</span>'}
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            // Re-create icons for new elements
+            lucide.createIcons();
+        }
+
+        function toggleAdminStatus(adminId) {
+            if (currentUser.role !== 'super_admin') {
+                alert('Only Super Administrators can manage admin status.');
+                return;
+            }
+            
+            const admin = admins.find(a => a.id === adminId);
+            if (admin && admin.username !== currentUser.username) {
+                admin.status = admin.status === 'active' ? 'inactive' : 'active';
+                saveToStorage();
+                loadAdmins();
+                updateDashboardStats();
+                
+                addRecentActivity('Admin status changed', `Admin "${admin.username}" was ${admin.status === 'active' ? 'activated' : 'deactivated'}`);
+            }
+        }
+
+        function deleteAdmin(adminId) {
+            if (currentUser.role !== 'super_admin') {
+                alert('Only Super Administrators can delete admins.');
+                return;
+            }
+            
+            const admin = admins.find(a => a.id === adminId);
+            if (admin && admin.username === currentUser.username) {
+                alert('You cannot delete your own account.');
+                return;
+            }
+            
+            if (admin && confirm(`Are you sure you want to delete admin "${admin.username}"?`)) {
+                const index = admins.findIndex(a => a.id === adminId);
+                if (index > -1) {
+                    admins.splice(index, 1);
+                    saveToStorage();
+                    loadAdmins();
+                    updateDashboardStats();
+                    
+                    addRecentActivity('Admin deleted', `Admin "${admin.username}" was removed`);
+                    
+                    alert('Administrator deleted successfully!');
+                }
+            }
+        }
+
+        // Image Upload Functions
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('drag-over');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over');
+            const files = Array.from(e.dataTransfer.files);
+            processImages(files);
+        }
+
+        function handleImageSelect(e) {
+            const files = Array.from(e.target.files);
+            processImages(files);
+        }
+
+        function processImages(files) {
+            const validFiles = files.filter(file => {
+                if (!file.type.startsWith('image/')) {
+                    alert(`${file.name} is not an image file.`);
+                    return false;
+                }
+                if (file.size > 5 * 1024 * 1024) {
+                    alert(`${file.name} is too large. Maximum size is 5MB.`);
+                    return false;
+                }
+                return true;
+            });
+
+            validFiles.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    selectedImages.push(e.target.result);
+                    displayImagePreview();
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function displayImagePreview() {
+            const preview = document.getElementById('imagePreview');
+            preview.innerHTML = '';
+            
+            selectedImages.forEach((image, index) => {
+                const div = document.createElement('div');
+                div.className = 'relative';
+                div.innerHTML = `
+                    <img src="${image}" alt="Preview ${index + 1}" class="w-full h-24 object-cover rounded-lg">
+                    <button type="button" onclick="removeImage(${index})" class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600">
+                        ×
+                    </button>
+                `;
+                preview.appendChild(div);
+            });
+        }
+
+        function removeImage(index) {
+            selectedImages.splice(index, 1);
+            displayImagePreview();
+        }
+
+        // Settings Functions
+        function handleWebsiteSettings(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            
+            const settings = {
+                siteName: formData.get('siteName'),
+                siteDescription: formData.get('siteDescription'),
+                contactEmail: formData.get('contactEmail'),
+                contactPhone: formData.get('contactPhone')
+            };
+            
+            localStorage.setItem('websiteSettings', JSON.stringify(settings));
+            
+            addRecentActivity('Settings updated', 'Website settings were modified');
+            
+            alert('Settings saved successfully!');
+        }
+
+        function clearCache() {
+            if (confirm('Are you sure you want to clear the cache?')) {
+                // In a real application, this would clear server cache
+                addRecentActivity('Cache cleared', 'System cache was cleared');
+                alert('Cache cleared successfully!');
+            }
+        }
+
+        function exportData() {
+            const data = {
+                products: products,
+                categories: categories,
+                admins: admins.map(admin => ({ ...admin, password: '[HIDDEN]' })), // Don't export passwords
+                exportDate: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ladies-fashion-fabric-export-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            addRecentActivity('Data exported', 'System data was exported');
+        }
+
+        function backupSystem() {
+            if (confirm('Are you sure you want to create a system backup?')) {
+                // In a real application, this would create a server backup
+                addRecentActivity('Backup created', 'System backup was created');
+                alert('System backup created successfully!');
+            }
+        }
+
+        // Utility Functions
+        function getRoleDisplayName(role) {
+            const roleNames = {
+                'super_admin': 'Super Administrator',
+                'admin': 'Administrator',
+                'moderator': 'Moderator'
+            };
+            return roleNames[role] || role;
+        }
+
+        function getRoleBadgeClass(role) {
+            const classes = {
+                'super_admin': 'bg-red-100 text-red-800',
+                'admin': 'bg-blue-100 text-blue-800',
+                'moderator': 'bg-green-100 text-green-800'
+            };
+            return classes[role] || 'bg-gray-100 text-gray-800';
+        }
+
+        function addRecentActivity(title, description) {
+            const activity = {
+                title: title,
+                description: description,
+                timestamp: new Date().toISOString(),
+                user: currentUser.username
+            };
+            
+            let activities = JSON.parse(localStorage.getItem('recentActivities') || '[]');
+            activities.unshift(activity);
+            activities = activities.slice(0, 10); // Keep only last 10 activities
+            
+            localStorage.setItem('recentActivities', JSON.stringify(activities));
+            
+            // Update dashboard if visible
+            if (!document.getElementById('dashboardSection').classList.contains('hidden')) {
+                loadRecentActivities();
+            }
+        }
+
+        function loadRecentActivities() {
+            const activities = JSON.parse(localStorage.getItem('recentActivities') || '[]');
+            const container = document.getElementById('recentActivity');
+            
+            if (activities.length === 0) {
+                container.innerHTML = `
+                    <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-lg">
+                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                            <i data-lucide="info" class="w-5 h-5 text-blue-600"></i>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-800">No recent activity</p>
+                            <p class="text-sm text-gray-600">Start managing your store to see activity here</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = activities.map(activity => `
+                <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-lg">
+                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                        <i data-lucide="activity" class="w-5 h-5 text-blue-600"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="font-medium text-gray-800">${activity.title}</p>
+                        <p class="text-sm text-gray-600">${activity.description}</p>
+                        <p class="text-xs text-gray-500 mt-1">
+                            ${new Date(activity.timestamp).toLocaleString()} by ${activity.user}
+                        </p>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Re-create icons
+            lucide.createIcons();
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('adminProducts', JSON.stringify(products));
+            localStorage.setItem('adminCategories', JSON.stringify(categories));
+            localStorage.setItem('adminUsers', JSON.stringify(admins));
+        }
+
+        function loadStoredData() {
+            const storedProducts = localStorage.getItem('adminProducts');
+            if (storedProducts) {
+                products = JSON.parse(storedProducts);
+            }
+            
+            const storedCategories = localStorage.getItem('adminCategories');
+            if (storedCategories) {
+                categories = JSON.parse(storedCategories);
+            }
+            
+            const storedAdmins = localStorage.getItem('adminUsers');
+            if (storedAdmins) {
+                admins = JSON.parse(storedAdmins);
+            }
+            
+            loadRecentActivities();
+        }
+    </script>
+</body>
+</html>

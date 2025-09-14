@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ladies Fashion Fabric - Premium Quality Fabrics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .product-card {
+            transition: all 0.3s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .btn {
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        .hero-bg {
+            background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+        }
+        .floating-whatsapp {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1001;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+        .notification.show {
+            transform: translateX(0);
+        }
+        .star-rating {
+            color: #fbbf24;
+        }
+        .image-gallery {
+            position: relative;
+            overflow: hidden;
+        }
+        .gallery-container {
+            display: flex;
+            transition: transform 0.3s ease;
+        }
+        .gallery-image {
+            min-width: 100%;
+            height: 400px;
+            object-fit: cover;
+        }
+        .gallery-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            padding: 10px;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        .gallery-nav:hover {
+            background: rgba(0,0,0,0.8);
+        }
+        .gallery-nav.prev {
+            left: 10px;
+        }
+        .gallery-nav.next {
+            right: 10px;
+        }
+        .thumbnail {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .thumbnail.active {
+            border-color: #ec4899;
+        }
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .quantity-btn {
+            width: 40px;
+            height: 40px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .quantity-btn:hover {
+            background: #f5f5f5;
+        }
+        .size-option {
+            padding: 8px 16px;
+            border: 2px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+        .size-option.selected {
+            border-color: #ec4899;
+            background: #fdf2f8;
+            color: #ec4899;
+        }
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .color-option.selected {
+            border-color: #333;
+            transform: scale(1.1);
+        }
+        .wishlist-btn {
+            transition: all 0.3s ease;
+        }
+        .wishlist-btn.active {
+            color: #ef4444;
+        }
+        .review-stars {
+            color: #fbbf24;
+        }
+        .progress-bar {
+            background: #e5e7eb;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #fbbf24;
+            transition: width 0.3s ease;
+        }
+        .zoom-container {
+            position: relative;
+            overflow: hidden;
+            cursor: zoom-in;
+        }
+        .zoom-container:hover .gallery-image {
+            transform: scale(1.2);
+            transition: transform 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-pink-50 to-purple-50 min-h-screen">
+    <!-- Notification -->
+    <div id="notification" class="notification bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg">
+        <div class="flex items-center gap-2">
+            <i data-lucide="check-circle" class="w-5 h-5"></i>
+            <span id="notificationText">Success!</span>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="hero-bg shadow-xl">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="sparkles" class="w-10 h-10 text-white"></i>
+                    <div>
+                        <h1 class="text-4xl font-bold text-white">Ladies Fashion Fabric</h1>
+                        <p class="text-pink-100 text-sm">Premium Quality • Fast Delivery • Trusted Since 2020</p>
+                    </div>
+                </div>
+                <div class="flex gap-4">
+                    <button id="loginBtn" class="btn bg-white hover:bg-gray-100 text-pink-600 px-6 py-3 rounded-lg font-semibold shadow-lg">
+                        <i data-lucide="user" class="w-4 h-4 inline mr-2"></i>Login
+                    </button>
+                    <button id="signupBtn" class="btn bg-white hover:bg-gray-100 text-purple-600 px-6 py-3 rounded-lg font-semibold shadow-lg">
+                        <i data-lucide="user-plus" class="w-4 h-4 inline mr-2"></i>Sign Up
+                    </button>
+                    <button id="logoutBtn" class="btn bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg hidden shadow-lg">
+                        <i data-lucide="log-out" class="w-4 h-4 inline mr-2"></i>Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <div class="hero-bg py-16">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-5xl font-bold text-white mb-4">Discover Premium Fashion Fabrics</h2>
+            <p class="text-xl text-pink-100 mb-8">Silk • Cotton • Chiffon • Lawn • Organza • And More!</p>
+            <div class="flex justify-center gap-8 text-white">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="truck" class="w-6 h-6 text-green-300"></i>
+                    <span>Free Delivery Above PKR 2000</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <i data-lucide="shield-check" class="w-6 h-6 text-blue-300"></i>
+                    <span>100% Quality Guarantee</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <i data-lucide="clock" class="w-6 h-6 text-yellow-300"></i>
+                    <span>24/7 Customer Support</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search & Filter -->
+    <div class="container mx-auto px-4 py-8">
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+            <div class="flex flex-wrap gap-4 items-center">
+                <div class="flex-1 min-w-64">
+                    <input type="text" id="searchInput" placeholder="Search fabrics (silk, cotton, chiffon...)" 
+                           class="w-full p-3 border border-pink-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent">
+                </div>
+                <select id="priceFilter" class="p-3 border border-pink-300 rounded-lg focus:ring-2 focus:ring-pink-500">
+                    <option value="">All Prices</option>
+                    <option value="0-1000">Under PKR 1,000</option>
+                    <option value="1000-3000">PKR 1,000 - 3,000</option>
+                    <option value="3000-5000">PKR 3,000 - 5,000</option>
+                    <option value="5000+">Above PKR 5,000</option>
+                </select>
+                <button id="searchBtn" class="btn bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white px-6 py-3 rounded-lg">
+                    <i data-lucide="search" class="w-4 h-4 inline mr-2"></i>Search
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Products Grid -->
+    <div class="container mx-auto px-4 pb-8">
+        <div class="flex items-center gap-2 mb-8">
+            <i data-lucide="shirt" class="w-8 h-8 text-pink-600"></i>
+            <h2 class="text-3xl font-bold text-gray-800">Latest Fashion Collection</h2>
+            <span id="productCount" class="bg-pink-100 text-pink-600 px-3 py-1 rounded-full text-sm font-semibold ml-4">0 items</span>
+        </div>
+        <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+            <!-- Products will be loaded here -->
+        </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <div class="bg-white py-16">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Frequently Asked Questions</h2>
+                <p class="text-gray-600">Everything you need to know about our fabrics and services</p>
+            </div>
+            <div class="max-w-3xl mx-auto space-y-4">
+                <div class="bg-gray-50 rounded-lg p-6">
+                    <h3 class="font-semibold text-gray-800 mb-2">🚚 How long does delivery take?</h3>
+                    <p class="text-gray-600">We deliver within 2-5 business days across Pakistan. Same-day delivery available in major cities.</p>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-6">
+                    <h3 class="font-semibold text-gray-800 mb-2">💳 What payment methods do you accept?</h3>
+                    <p class="text-gray-600">Cash on Delivery, JazzCash, EasyPaisa, Bank Transfer, and Credit/Debit Cards.</p>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-6">
+                    <h3 class="font-semibold text-gray-800 mb-2">🔄 Can I return or exchange fabrics?</h3>
+                    <p class="text-gray-600">Yes! 7-day return policy for unused fabrics in original condition.</p>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-6">
+                    <h3 class="font-semibold text-gray-800 mb-2">📏 How do I know the fabric quality?</h3>
+                    <p class="text-gray-600">All our fabrics come with quality certificates and detailed descriptions. We guarantee premium quality.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="bg-white rounded-xl shadow-2xl p-8 w-full max-w-md mx-4">
+            <div class="flex items-center gap-3 mb-6">
+                <i data-lucide="user" class="w-8 h-8 text-pink-600"></i>
+                <h2 class="text-3xl font-bold text-gray-800">Welcome Back</h2>
+            </div>
+            <input type="email" id="loginEmail" placeholder="Enter your email" 
+                   class="w-full p-4 border border-pink-300 rounded-lg mb-4 focus:ring-2 focus:ring-pink-500 focus:border-transparent">
+            <input type="password" id="loginPassword" placeholder="Enter your password" 
+                   class="w-full p-4 border border-pink-300 rounded-lg mb-6 focus:ring-2 focus:ring-pink-500 focus:border-transparent">
+            <div class="flex gap-4">
+                <button id="loginSubmit" class="btn bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white px-8 py-4 rounded-lg flex-1 font-semibold">
+                    Login
+                </button>
+                <button id="loginCancel" class="btn bg-gray-600 hover:bg-gray-700 text-white px-8 py-4 rounded-lg flex-1 font-semibold">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div id="signupModal" class="modal">
+        <div class="bg-white rounded-xl shadow-2xl p-8 w-full max-w-md mx-4">
+            <div class="flex items-center gap-3 mb-6">
+                <i data-lucide="user-plus" class="w-8 h-8 text-purple-600"></i>
+                <h2 class="text-3xl font-bold text-gray-800">Join Us Today</h2>
+            </div>
+            <input type="text" id="signupName" placeholder="Full Name" 
+                   class="w-full p-4 border border-pink-300 rounded-lg mb-4 focus:ring-2 focus:ring-pink-500 focus:border-transparent">
+            <input type="email" id="signupEmail" placeholder="Email Address" 
+                   class="w-full p-4 border border-pink-300 rounded-lg mb-4 focus:ring-2 focus:ring-pink-500 focus:border-transparent">
+            <input type="password" id="signupPassword" placeholder="Create Password" 
+                   class="w-full p-4 border border-pink-300 rounded-lg mb-4 focus:ring-2 focus:ring-pink-500 focus:border-transparent">
+            <input type="tel" id="signupPhone" placeholder="Phone Number (for order confirmation)" 
+                   class="w-full p-4 border border-pink-300 rounded-lg mb-6 focus:ring-2 focus:ring-pink-500 focus:border-transparent">
+            <div class="flex gap-4">
+                <button id="signupSubmit" class="btn bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white px-8 py-4 rounded-lg flex-1 font-semibold">
+                    Sign Up
+                </button>
+                <button id="signupCancel" class="btn bg-gray-600 hover:bg-gray-700 text-white px-8 py-4 rounded-lg flex-1 font-semibold">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Modal -->
+    <div id="orderModal" class="modal">
+        <div class="bg-white rounded-xl shadow-2xl p-8 w-full max-w-lg mx-4">
+            <div class="flex items-center gap-3 mb-6">
+                <i data-lucide="shopping-bag" class="w-8 h-8 text-green-600"></i>
+                <h2 class="text-3xl font-bold text-gray-800">Complete Your Order</h2>
+            </div>
+            <div id="orderProductInfo" class="mb-6 p-6 bg-gradient-to-r from-pink-50 to-purple-50 rounded-lg border border-pink-200">
+                <!-- Product info will be shown here -->
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <input type="text" id="orderAddress" placeholder="Complete Delivery Address" 
+                       class="w-full p-4 border border-green-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                <input type="text" id="orderCity" placeholder="City" 
+                       class="w-full p-4 border border-green-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+            </div>
+            <input type="text" id="orderQuantity" placeholder="Quantity (meters/pieces)" value="1"
+                   class="w-full p-4 border border-green-300 rounded-lg mb-4 focus:ring-2 focus:ring-green-500 focus:border-transparent">
+            <textarea id="orderNotes" placeholder="Special instructions (optional)" 
+                      class="w-full p-4 border border-green-300 rounded-lg mb-6 h-24 focus:ring-2 focus:ring-green-500 focus:border-transparent"></textarea>
+            <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+                <div class="flex items-center gap-2 text-yellow-800">
+                    <i data-lucide="info" class="w-5 h-5"></i>
+                    <span class="font-semibold">Order Confirmation</span>
+                </div>
+                <p class="text-yellow-700 text-sm mt-2">We'll call you within 30 minutes to confirm your order and payment method.</p>
+            </div>
+            <div class="flex gap-4">
+                <button id="orderSubmit" class="btn bg-green-600 hover:bg-green-700 text-white px-8 py-4 rounded-lg flex-1 font-semibold">
+                    <i data-lucide="check" class="w-4 h-4 inline mr-2"></i>Place Order
+                </button>
+                <button id="orderCancel" class="btn bg-gray-600 hover:bg-gray-700 text-white px-8 py-4 rounded-lg flex-1 font-semibold">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Detail Modal -->
+    <div id="productDetailModal" class="modal">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-6xl mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between p-6 border-b">
+                <h2 class="text-2xl font-bold text-gray-800">Product Details</h2>
+                <button onclick="hideModal('productDetailModal')" class="text-gray-500 hover:text-gray-700">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div id="productDetailContent" class="p-6">
+                <!-- Product details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Share Modal -->
+    <div id="shareModal" class="modal">
+        <div class="bg-white rounded-xl shadow-2xl p-8 w-full max-w-md mx-4">
+            <div class="text-center mb-6">
+                <i data-lucide="share-2" class="w-12 h-12 text-blue-600 mx-auto mb-4"></i>
+                <h2 class="text-2xl font-bold text-gray-800">Share Product</h2>
+            </div>
+            <div class="space-y-4">
+                <button onclick="shareProduct('whatsapp')" class="w-full flex items-center gap-3 p-4 bg-green-600 hover:bg-green-700 text-white rounded-lg">
+                    <i data-lucide="message-circle" class="w-5 h-5"></i>
+                    Share on WhatsApp
+                </button>
+                <button onclick="shareProduct('facebook')" class="w-full flex items-center gap-3 p-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg">
+                    <i data-lucide="facebook" class="w-5 h-5"></i>
+                    Share on Facebook
+                </button>
+                <button onclick="shareProduct('copy')" class="w-full flex items-center gap-3 p-4 bg-gray-600 hover:bg-gray-700 text-white rounded-lg">
+                    <i data-lucide="copy" class="w-5 h-5"></i>
+                    Copy Link
+                </button>
+            </div>
+            <button onclick="hideModal('shareModal')" class="w-full mt-4 p-3 border border-gray-300 rounded-lg hover:bg-gray-50">
+                Cancel
+            </button>
+        </div>
+    </div>
+
+    <!-- Email Verification Modal -->
+    <div id="verificationModal" class="modal">
+        <div class="bg-white rounded-xl shadow-2xl p-8 w-full max-w-md mx-4">
+            <div class="text-center mb-6">
+                <i data-lucide="mail" class="w-16 h-16 text-blue-600 mx-auto mb-4"></i>
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">Verify Your Email</h2>
+                <p class="text-gray-600">We've sent a verification code to your email</p>
+            </div>
+            <input type="text" id="verificationCode" placeholder="Enter 6-digit code" maxlength="6"
+                   class="w-full p-4 border border-blue-300 rounded-lg mb-6 text-center text-2xl font-bold focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            <div class="flex gap-4">
+                <button id="verifySubmit" class="btn bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-lg flex-1 font-semibold">
+                    Verify
+                </button>
+                <button id="resendCode" class="btn bg-gray-600 hover:bg-gray-700 text-white px-8 py-4 rounded-lg flex-1 font-semibold">
+                    Resend
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- WhatsApp Floating Button -->
+    <a href="https://wa.me/923001234567?text=Hi! I need help with Ladies Fashion Fabric" target="_blank" 
+       class="floating-whatsapp bg-green-500 hover:bg-green-600 text-white p-4 rounded-full shadow-2xl">
+        <i data-lucide="message-circle" class="w-8 h-8"></i>
+    </a>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-16">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center gap-2 mb-4">
+                        <i data-lucide="sparkles" class="w-8 h-8 text-pink-400"></i>
+                        <h3 class="text-2xl font-bold">Ladies Fashion Fabric</h3>
+                    </div>
+                    <p class="text-gray-400 mb-4">Premium quality fashion fabrics delivered across Pakistan with love and care.</p>
+                    <div class="flex gap-4">
+                        <div class="star-rating">★★★★★</div>
+                        <span class="text-sm text-gray-400">4.9/5 (2,847 reviews)</span>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-pink-400">About Us</a></li>
+                        <li><a href="#" class="hover:text-pink-400">Fabric Care Guide</a></li>
+                        <li><a href="#" class="hover:text-pink-400">Size Chart</a></li>
+                        <li><a href="#" class="hover:text-pink-400">Bulk Orders</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Customer Service</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li>📞 +92-300-1234567</li>
+                        <li>📧 info@ladiesfashionfabric.com</li>
+                        <li>🕒 Mon-Sat: 9AM-8PM</li>
+                        <li>📍 Karachi, Pakistan</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Delivery Areas</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li>🚚 Karachi (Same Day)</li>
+                        <li>🚚 Lahore (1-2 Days)</li>
+                        <li>🚚 Islamabad (2-3 Days)</li>
+                        <li>🚚 All Pakistan (3-5 Days)</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-12 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 Ladies Fashion Fabric. All rights reserved. | Made with ❤️ for fashion lovers</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Global variables
+        let currentUser = null;
+        let selectedProduct = null;
+        let products = JSON.parse(localStorage.getItem('products')) || [];
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+        let orders = JSON.parse(localStorage.getItem('orders')) || [];
+        let pendingOrder = null;
+        let currentProductImages = [];
+        let currentImageIndex = 0;
+        let selectedSize = '';
+        let selectedColor = '';
+        let productQuantity = 1;
+        let wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            lucide.createIcons();
+            loadProducts();
+            updateUI();
+            setupEventListeners();
+            addSampleProducts();
+        });
+
+        function setupEventListeners() {
+            // Auth buttons
+            document.getElementById('loginBtn').addEventListener('click', () => showModal('loginModal'));
+            document.getElementById('signupBtn').addEventListener('click', () => showModal('signupModal'));
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+
+            // Modal buttons
+            document.getElementById('loginSubmit').addEventListener('click', login);
+            document.getElementById('loginCancel').addEventListener('click', () => hideModal('loginModal'));
+            
+            document.getElementById('signupSubmit').addEventListener('click', signup);
+            document.getElementById('signupCancel').addEventListener('click', () => hideModal('signupModal'));
+            
+            document.getElementById('orderSubmit').addEventListener('click', placeOrder);
+            document.getElementById('orderCancel').addEventListener('click', () => hideModal('orderModal'));
+
+            document.getElementById('verifySubmit').addEventListener('click', verifyEmail);
+            document.getElementById('resendCode').addEventListener('click', resendVerificationCode);
+
+            // Product detail events
+            document.addEventListener('click', (e) => {
+                if (e.target.closest('.product-card')) {
+                    const productId = parseInt(e.target.closest('.product-card').dataset.productId);
+                    if (productId) {
+                        showProductDetail(productId);
+                    }
+                }
+            });
+
+            // Search functionality
+            document.getElementById('searchBtn').addEventListener('click', searchProducts);
+            document.getElementById('searchInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') searchProducts();
+            });
+            document.getElementById('priceFilter').addEventListener('change', searchProducts);
+
+            // Close modals on outside click
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.classList.remove('active');
+                    }
+                });
+            });
+        }
+
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function hideModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const text = document.getElementById('notificationText');
+            
+            text.textContent = message;
+            notification.className = `notification ${type === 'success' ? 'bg-green-600' : 'bg-red-600'} text-white px-6 py-3 rounded-lg shadow-lg show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!email || !password) {
+                showNotification('Please fill in all fields', 'error');
+                return;
+            }
+
+            const user = users.find(u => u.email === email && u.password === password);
+            if (user) {
+                if (!user.verified) {
+                    showNotification('Please verify your email first', 'error');
+                    return;
+                }
+                currentUser = user;
+                hideModal('loginModal');
+                updateUI();
+                showNotification(`Welcome back, ${user.name}!`);
+            } else {
+                showNotification('Invalid email or password', 'error');
+            }
+        }
+
+        function signup() {
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const phone = document.getElementById('signupPhone').value;
+
+            if (!name || !email || !password || !phone) {
+                showNotification('Please fill in all fields', 'error');
+                return;
+            }
+
+            if (users.find(u => u.email === email)) {
+                showNotification('Email already exists', 'error');
+                return;
+            }
+
+            const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+            
+            const newUser = {
+                id: Date.now(),
+                name,
+                email,
+                password,
+                phone,
+                verified: false,
+                verificationCode
+            };
+
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            hideModal('signupModal');
+            showModal('verificationModal');
+            showNotification(`Verification code sent to ${email}`);
+            
+            // Simulate email sending
+            console.log(`Verification code for ${email}: ${verificationCode}`);
+        }
+
+        function verifyEmail() {
+            const code = document.getElementById('verificationCode').value;
+            const user = users.find(u => !u.verified && u.verificationCode === code);
+            
+            if (user) {
+                user.verified = true;
+                localStorage.setItem('users', JSON.stringify(users));
+                currentUser = user;
+                hideModal('verificationModal');
+                updateUI();
+                showNotification('Email verified successfully! Welcome!');
+            } else {
+                showNotification('Invalid verification code', 'error');
+            }
+        }
+
+        function resendVerificationCode() {
+            showNotification('Verification code resent!');
+        }
+
+        function logout() {
+            currentUser = null;
+            updateUI();
+            showNotification('Logged out successfully');
+        }
+
+        function updateUI() {
+            const loginBtn = document.getElementById('loginBtn');
+            const signupBtn = document.getElementById('signupBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+
+            if (currentUser) {
+                loginBtn.classList.add('hidden');
+                signupBtn.classList.add('hidden');
+                logoutBtn.classList.remove('hidden');
+                logoutBtn.innerHTML = `<i data-lucide="log-out" class="w-4 h-4 inline mr-2"></i>Logout (${currentUser.name})`;
+            } else {
+                loginBtn.classList.remove('hidden');
+                signupBtn.classList.remove('hidden');
+                logoutBtn.classList.add('hidden');
+            }
+            
+            lucide.createIcons();
+        }
+
+        function searchProducts() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const priceFilter = document.getElementById('priceFilter').value;
+            
+            let filteredProducts = products;
+            
+            if (searchTerm) {
+                filteredProducts = filteredProducts.filter(product => 
+                    product.name.toLowerCase().includes(searchTerm) ||
+                    product.description.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            if (priceFilter) {
+                filteredProducts = filteredProducts.filter(product => {
+                    const price = parseInt(product.price.replace(/[^\d]/g, ''));
+                    switch(priceFilter) {
+                        case '0-1000': return price < 1000;
+                        case '1000-3000': return price >= 1000 && price <= 3000;
+                        case '3000-5000': return price >= 3000 && price <= 5000;
+                        case '5000+': return price > 5000;
+                        default: return true;
+                    }
+                });
+            }
+            
+            displayProducts(filteredProducts);
+        }
+
+        function loadProducts() {
+            displayProducts(products);
+        }
+
+        function displayProducts(productsToShow) {
+            const grid = document.getElementById('productsGrid');
+            const countElement = document.getElementById('productCount');
+            
+            countElement.textContent = `${productsToShow.length} items`;
+            grid.innerHTML = '';
+
+            if (productsToShow.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-16">
+                        <i data-lucide="package" class="w-24 h-24 text-gray-400 mx-auto mb-6"></i>
+                        <h3 class="text-2xl font-semibold text-gray-600 mb-4">No products found</h3>
+                        <p class="text-gray-500">Try adjusting your search or filters</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            productsToShow.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card bg-white rounded-xl shadow-lg overflow-hidden border border-pink-100';
+                productCard.dataset.productId = product.id;
+                productCard.style.cursor = 'pointer';
+                
+                productCard.innerHTML = `
+                    <div class="relative">
+                        <img src="${product.image}" alt="${product.name}" class="w-full h-64 object-cover">
+                        <div class="absolute top-3 right-3 bg-gradient-to-r from-pink-500 to-purple-600 text-white px-3 py-1 rounded-full text-xs font-bold">
+                            NEW
+                        </div>
+                        <div class="absolute top-3 left-3 bg-black bg-opacity-50 text-white px-2 py-1 rounded text-xs">
+                            ${product.category || 'Premium'}
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-2 line-clamp-2">${product.name}</h3>
+                        <div class="flex items-center justify-between mb-3">
+                            <p class="text-2xl font-bold text-pink-600">${product.price}</p>
+                            <div class="star-rating text-sm">★★★★★</div>
+                        </div>
+                        <div class="flex items-center text-sm text-gray-600 mb-3">
+                            <i data-lucide="truck" class="w-4 h-4 mr-2 text-green-600"></i>
+                            <span>${product.delivery}</span>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-4 line-clamp-2">${product.description}</p>
+                        <div class="flex gap-2">
+                            <button onclick="event.stopPropagation(); orderProduct(${product.id})" class="btn bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white px-6 py-3 rounded-lg flex-1 flex items-center justify-center gap-2 font-semibold">
+                                <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                                Quick Order
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                grid.appendChild(productCard);
+            });
+            
+            lucide.createIcons();
+        }
+
+        function showProductDetail(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            // Generate multiple images for gallery (simulated)
+            currentProductImages = [
+                product.image,
+                "https://images.pexels.com/photos/7679720/pexels-photo-7679720.jpeg?auto=compress&cs=tinysrgb&w=800",
+                "https://images.pexels.com/photos/6069112/pexels-photo-6069112.jpeg?auto=compress&cs=tinysrgb&w=800",
+                "https://images.pexels.com/photos/8148579/pexels-photo-8148579.jpeg?auto=compress&cs=tinysrgb&w=800"
+            ];
+            currentImageIndex = 0;
+            selectedSize = '';
+            selectedColor = '';
+            productQuantity = 1;
+
+            const isInWishlist = wishlist.includes(productId);
+            
+            document.getElementById('productDetailContent').innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Image Gallery -->
+                    <div class="space-y-4">
+                        <div class="image-gallery bg-gray-100 rounded-lg overflow-hidden">
+                            <div class="zoom-container">
+                                <div class="gallery-container" id="galleryContainer">
+                                    ${currentProductImages.map((img, index) => `
+                                        <img src="${img}" alt="${product.name}" class="gallery-image">
+                                    `).join('')}
+                                </div>
+                                <button class="gallery-nav prev" onclick="previousImage()">
+                                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                                </button>
+                                <button class="gallery-nav next" onclick="nextImage()">
+                                    <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Thumbnails -->
+                        <div class="flex gap-2 overflow-x-auto">
+                            ${currentProductImages.map((img, index) => `
+                                <img src="${img}" alt="Thumbnail ${index + 1}" 
+                                     class="thumbnail ${index === 0 ? 'active' : ''}" 
+                                     onclick="goToImage(${index})">
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Product Info -->
+                    <div class="space-y-6">
+                        <div>
+                            <div class="flex items-start justify-between mb-2">
+                                <h1 class="text-3xl font-bold text-gray-800">${product.name}</h1>
+                                <button onclick="toggleWishlist(${product.id})" class="wishlist-btn ${isInWishlist ? 'active' : ''} p-2">
+                                    <i data-lucide="heart" class="w-6 h-6"></i>
+                                </button>
+                            </div>
+                            <div class="flex items-center gap-4 mb-4">
+                                <div class="review-stars text-lg">★★★★★</div>
+                                <span class="text-gray-600">(127 reviews)</span>
+                                <span class="text-green-600 font-semibold">In Stock</span>
+                            </div>
+                            <p class="text-4xl font-bold text-pink-600 mb-4">${product.price}</p>
+                            <p class="text-gray-700 leading-relaxed">${product.description}</p>
+                        </div>
+
+                        <!-- Product Features -->
+                        <div class="bg-gradient-to-r from-pink-50 to-purple-50 p-4 rounded-lg">
+                            <h3 class="font-semibold text-gray-800 mb-3">Product Features</h3>
+                            <div class="grid grid-cols-2 gap-3 text-sm">
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="check-circle" class="w-4 h-4 text-green-600"></i>
+                                    <span>Premium Quality</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="check-circle" class="w-4 h-4 text-green-600"></i>
+                                    <span>Colorfast</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="check-circle" class="w-4 h-4 text-green-600"></i>
+                                    <span>Easy Care</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="check-circle" class="w-4 h-4 text-green-600"></i>
+                                    <span>Wrinkle Resistant</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Size Selection -->
+                        <div>
+                            <h3 class="font-semibold text-gray-800 mb-3">Available Sizes</h3>
+                            <div class="flex gap-2 flex-wrap">
+                                ${['1 Meter', '2 Meters', '3 Meters', '5 Meters', 'Full Suit (2.5m)'].map(size => `
+                                    <button onclick="selectSize('${size}')" class="size-option ${selectedSize === size ? 'selected' : ''}">
+                                        ${size}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Color Selection -->
+                        <div>
+                            <h3 class="font-semibold text-gray-800 mb-3">Available Colors</h3>
+                            <div class="flex gap-3">
+                                ${['#ec4899', '#8b5cf6', '#3b82f6', '#10b981', '#f59e0b', '#ef4444'].map(color => `
+                                    <button onclick="selectColor('${color}')" class="color-option ${selectedColor === color ? 'selected' : ''}" style="background-color: ${color}"></button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Quantity -->
+                        <div>
+                            <h3 class="font-semibold text-gray-800 mb-3">Quantity</h3>
+                            <div class="quantity-selector">
+                                <button onclick="changeQuantity(-1)" class="quantity-btn">
+                                    <i data-lucide="minus" class="w-4 h-4"></i>
+                                </button>
+                                <span id="quantityDisplay" class="px-4 py-2 border rounded text-center min-w-16">${productQuantity}</span>
+                                <button onclick="changeQuantity(1)" class="quantity-btn">
+                                    <i data-lucide="plus" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Delivery Info -->
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <div class="flex items-center gap-2 mb-2">
+                                <i data-lucide="truck" class="w-5 h-5 text-blue-600"></i>
+                                <span class="font-semibold text-blue-800">Delivery Information</span>
+                            </div>
+                            <p class="text-blue-700 text-sm">${product.delivery}</p>
+                            <p class="text-blue-700 text-sm">Free delivery on orders above PKR 2,000</p>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="space-y-3">
+                            <button onclick="addToCart(${product.id})" class="btn bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white px-8 py-4 rounded-lg w-full font-semibold text-lg">
+                                <i data-lucide="shopping-cart" class="w-5 h-5 inline mr-2"></i>
+                                Add to Cart
+                            </button>
+                            <button onclick="buyNow(${product.id})" class="btn bg-green-600 hover:bg-green-700 text-white px-8 py-4 rounded-lg w-full font-semibold text-lg">
+                                <i data-lucide="zap" class="w-5 h-5 inline mr-2"></i>
+                                Buy Now
+                            </button>
+                            <div class="flex gap-3">
+                                <button onclick="shareProduct(${product.id})" class="btn bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg flex-1">
+                                    <i data-lucide="share-2" class="w-4 h-4 inline mr-2"></i>
+                                    Share
+                                </button>
+                                <button onclick="compareProduct(${product.id})" class="btn bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg flex-1">
+                                    <i data-lucide="git-compare" class="w-4 h-4 inline mr-2"></i>
+                                    Compare
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Tabs -->
+                <div class="mt-8 border-t pt-8">
+                    <div class="flex border-b mb-6">
+                        <button onclick="showTab('description')" class="tab-btn px-6 py-3 border-b-2 border-pink-500 text-pink-600 font-semibold">
+                            Description
+                        </button>
+                        <button onclick="showTab('reviews')" class="tab-btn px-6 py-3 text-gray-600 hover:text-pink-600">
+                            Reviews (127)
+                        </button>
+                        <button onclick="showTab('care')" class="tab-btn px-6 py-3 text-gray-600 hover:text-pink-600">
+                            Care Instructions
+                        </button>
+                        <button onclick="showTab('shipping')" class="tab-btn px-6 py-3 text-gray-600 hover:text-pink-600">
+                            Shipping
+                        </button>
+                    </div>
+
+                    <!-- Tab Content -->
+                    <div id="tabContent">
+                        <div id="descriptionTab" class="tab-content">
+                            <h3 class="text-xl font-bold mb-4">Product Description</h3>
+                            <p class="text-gray-700 leading-relaxed mb-4">${product.description}</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <h4 class="font-semibold mb-2">Specifications</h4>
+                                    <ul class="space-y-1 text-sm text-gray-600">
+                                        <li>• Material: ${product.category || 'Premium Fabric'}</li>
+                                        <li>• Width: 44-45 inches</li>
+                                        <li>• Weight: Medium</li>
+                                        <li>• Origin: Pakistan</li>
+                                        <li>• Care: Machine washable</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold mb-2">Best For</h4>
+                                    <ul class="space-y-1 text-sm text-gray-600">
+                                        <li>• Formal wear</li>
+                                        <li>• Party dresses</li>
+                                        <li>• Traditional outfits</li>
+                                        <li>• Special occasions</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Customer Reviews -->
+                <div class="mt-8 border-t pt-8">
+                    <h3 class="text-xl font-bold mb-6">Customer Reviews</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                        <div class="bg-gray-50 p-4 rounded-lg text-center">
+                            <div class="text-3xl font-bold text-pink-600">4.9</div>
+                            <div class="review-stars text-lg mb-2">★★★★★</div>
+                            <div class="text-sm text-gray-600">127 reviews</div>
+                        </div>
+                        <div class="col-span-2 space-y-2">
+                            ${[5,4,3,2,1].map(stars => `
+                                <div class="flex items-center gap-3">
+                                    <span class="text-sm w-8">${stars}★</span>
+                                    <div class="progress-bar flex-1">
+                                        <div class="progress-fill" style="width: ${stars === 5 ? '85%' : stars === 4 ? '10%' : '3%'}"></div>
+                                    </div>
+                                    <span class="text-sm text-gray-600 w-8">${stars === 5 ? '108' : stars === 4 ? '12' : '4'}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <!-- Sample Reviews -->
+                    <div class="space-y-4">
+                        ${[
+                            {name: 'Ayesha Khan', rating: 5, comment: 'Excellent quality fabric! The color is exactly as shown and the material feels premium.', date: '2 days ago'},
+                            {name: 'Fatima Ali', rating: 5, comment: 'Fast delivery and beautiful fabric. Will definitely order again!', date: '1 week ago'},
+                            {name: 'Sara Ahmed', rating: 4, comment: 'Good quality but slightly expensive. Overall satisfied with the purchase.', date: '2 weeks ago'}
+                        ].map(review => `
+                            <div class="border border-gray-200 rounded-lg p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 bg-pink-100 rounded-full flex items-center justify-center">
+                                            <span class="text-pink-600 font-semibold">${review.name.charAt(0)}</span>
+                                        </div>
+                                        <div>
+                                            <div class="font-semibold">${review.name}</div>
+                                            <div class="review-stars text-sm">${'★'.repeat(review.rating)}${'☆'.repeat(5-review.rating)}</div>
+                                        </div>
+                                    </div>
+                                    <span class="text-sm text-gray-500">${review.date}</span>
+                                </div>
+                                <p class="text-gray-700">${review.comment}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Related Products -->
+                <div class="mt-8 border-t pt-8">
+                    <h3 class="text-xl font-bold mb-6">You May Also Like</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                        ${products.filter(p => p.id !== product.id).slice(0, 4).map(relatedProduct => `
+                            <div class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-shadow cursor-pointer" onclick="showProductDetail(${relatedProduct.id})">
+                                <img src="${relatedProduct.image}" alt="${relatedProduct.name}" class="w-full h-32 object-cover">
+                                <div class="p-3">
+                                    <h4 class="font-semibold text-sm mb-1">${relatedProduct.name}</h4>
+                                    <p class="text-pink-600 font-bold">${relatedProduct.price}</p>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            showModal('productDetailModal');
+            lucide.createIcons();
+            updateGallery();
+        }
+
+        function previousImage() {
+            currentImageIndex = currentImageIndex > 0 ? currentImageIndex - 1 : currentProductImages.length - 1;
+            updateGallery();
+        }
+
+        function nextImage() {
+            currentImageIndex = currentImageIndex < currentProductImages.length - 1 ? currentImageIndex + 1 : 0;
+            updateGallery();
+        }
+
+        function goToImage(index) {
+            currentImageIndex = index;
+            updateGallery();
+        }
+
+        function updateGallery() {
+            const container = document.getElementById('galleryContainer');
+            if (container) {
+                container.style.transform = `translateX(-${currentImageIndex * 100}%)`;
+                
+                // Update thumbnails
+                document.querySelectorAll('.thumbnail').forEach((thumb, index) => {
+                    thumb.classList.toggle('active', index === currentImageIndex);
+                });
+            }
+        }
+
+        function selectSize(size) {
+            selectedSize = size;
+            document.querySelectorAll('.size-option').forEach(option => {
+                option.classList.toggle('selected', option.textContent.trim() === size);
+            });
+        }
+
+        function selectColor(color) {
+            selectedColor = color;
+            document.querySelectorAll('.color-option').forEach(option => {
+                option.classList.toggle('selected', option.style.backgroundColor === color);
+            });
+        }
+
+        function changeQuantity(change) {
+            productQuantity = Math.max(1, productQuantity + change);
+            const display = document.getElementById('quantityDisplay');
+            if (display) {
+                display.textContent = productQuantity;
+            }
+        }
+
+        function toggleWishlist(productId) {
+            const index = wishlist.indexOf(productId);
+            if (index > -1) {
+                wishlist.splice(index, 1);
+                showNotification('Removed from wishlist');
+            } else {
+                wishlist.push(productId);
+                showNotification('Added to wishlist ❤️');
+            }
+            localStorage.setItem('wishlist', JSON.stringify(wishlist));
+            
+            // Update button
+            const btn = document.querySelector('.wishlist-btn');
+            if (btn) {
+                btn.classList.toggle('active', wishlist.includes(productId));
+            }
+        }
+
+        function addToCart(productId) {
+            if (!currentUser) {
+                showNotification('Please login first', 'error');
+                showModal('loginModal');
+                return;
+            }
+
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const product = products.find(p => p.id === productId);
+            
+            const cartItem = {
+                id: Date.now(),
+                productId,
+                productName: product.name,
+                productPrice: product.price,
+                productImage: product.image,
+                quantity: productQuantity,
+                size: selectedSize,
+                color: selectedColor
+            };
+            
+            cart.push(cartItem);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            showNotification(`Added ${productQuantity} item(s) to cart! 🛒`);
+        }
+
+        function buyNow(productId) {
+            if (!currentUser) {
+                showNotification('Please login first', 'error');
+                showModal('loginModal');
+                return;
+            }
+
+            selectedProduct = products.find(p => p.id === productId);
+            if (selectedProduct) {
+                document.getElementById('orderProductInfo').innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <img src="${selectedProduct.image}" alt="${selectedProduct.name}" class="w-20 h-20 object-cover rounded-lg">
+                        <div class="flex-1">
+                            <h4 class="text-lg font-bold text-gray-800">${selectedProduct.name}</h4>
+                            <p class="text-2xl font-bold text-pink-600">${selectedProduct.price}</p>
+                            <p class="text-sm text-gray-600">📍 ${selectedProduct.delivery}</p>
+                            ${selectedSize ? `<p class="text-sm text-gray-600">Size: ${selectedSize}</p>` : ''}
+                            ${selectedColor ? `<p class="text-sm text-gray-600">Color: <span class="inline-block w-4 h-4 rounded-full" style="background-color: ${selectedColor}"></span></p>` : ''}
+                            <p class="text-sm text-gray-600">Quantity: ${productQuantity}</p>
+                        </div>
+                    </div>
+                `;
+                
+                // Pre-fill quantity
+                document.getElementById('orderQuantity').value = productQuantity;
+                
+                hideModal('productDetailModal');
+                showModal('orderModal');
+            }
+        }
+
+        function shareProduct(productId) {
+            if (typeof productId === 'string') {
+                // Handle share type
+                const product = selectedProduct;
+                const url = window.location.href;
+                const text = `Check out this beautiful ${product.name} for ${product.price}!`;
+                
+                switch(productId) {
+                    case 'whatsapp':
+                        window.open(`https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`);
+                        break;
+                    case 'facebook':
+                        window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`);
+                        break;
+                    case 'copy':
+                        navigator.clipboard.writeText(url);
+                        showNotification('Link copied to clipboard!');
+                        break;
+                }
+                hideModal('shareModal');
+            } else {
+                // Show share modal
+                selectedProduct = products.find(p => p.id === productId);
+                showModal('shareModal');
+            }
+        }
+
+        function compareProduct(productId) {
+            let compareList = JSON.parse(localStorage.getItem('compareList')) || [];
+            if (!compareList.includes(productId)) {
+                compareList.push(productId);
+                localStorage.setItem('compareList', JSON.stringify(compareList));
+                showNotification('Added to comparison list!');
+            } else {
+                showNotification('Already in comparison list');
+            }
+        }
+
+        function showTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-pink-500', 'text-pink-600');
+                btn.classList.add('text-gray-600');
+            });
+            event.target.classList.add('border-pink-500', 'text-pink-600');
+            event.target.classList.remove('text-gray-600');
+            
+            // Show tab content (simplified for now)
+            const content = document.getElementById('tabContent');
+            switch(tabName) {
+                case 'reviews':
+                    content.innerHTML = '<div class="text-center py-8"><p class="text-gray-600">Reviews are shown above in the product details.</p></div>';
+                    break;
+                case 'care':
+                    content.innerHTML = `
+                        <div>
+                            <h3 class="text-xl font-bold mb-4">Care Instructions</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center gap-3">
+                                    <i data-lucide="droplets" class="w-5 h-5 text-blue-600"></i>
+                                    <span>Machine wash cold with like colors</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <i data-lucide="sun" class="w-5 h-5 text-yellow-600"></i>
+                                    <span>Do not bleach or use harsh chemicals</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <i data-lucide="wind" class="w-5 h-5 text-green-600"></i>
+                                    <span>Hang dry or tumble dry on low heat</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <i data-lucide="zap" class="w-5 h-5 text-purple-600"></i>
+                                    <span>Iron on medium heat if needed</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'shipping':
+                    content.innerHTML = `
+                        <div>
+                            <h3 class="text-xl font-bold mb-4">Shipping Information</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <h4 class="font-semibold mb-2">Delivery Times</h4>
+                                    <ul class="space-y-1 text-sm text-gray-600">
+                                        <li>• Karachi: Same day delivery</li>
+                                        <li>• Lahore: 1-2 business days</li>
+                                        <li>• Islamabad: 2-3 business days</li>
+                                        <li>• Other cities: 3-5 business days</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold mb-2">Shipping Costs</h4>
+                                    <ul class="space-y-1 text-sm text-gray-600">
+                                        <li>• Orders above PKR 2,000: Free</li>
+                                        <li>• Karachi: PKR 150</li>
+                                        <li>• Major cities: PKR 200</li>
+                                        <li>• Other areas: PKR 250</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                default:
+                    // Keep description tab as is
+                    break;
+            }
+            lucide.createIcons();
+        }
+
+        function orderProduct(productId) {
+            if (!currentUser) {
+                showNotification('Please login first to place an order', 'error');
+                showModal('loginModal');
+                return;
+            }
+
+            selectedProduct = products.find(p => p.id === productId);
+            if (selectedProduct) {
+                document.getElementById('orderProductInfo').innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <img src="${selectedProduct.image}" alt="${selectedProduct.name}" class="w-20 h-20 object-cover rounded-lg">
+                        <div class="flex-1">
+                            <h4 class="text-lg font-bold text-gray-800">${selectedProduct.name}</h4>
+                            <p class="text-2xl font-bold text-pink-600">${selectedProduct.price}</p>
+                            <p class="text-sm text-gray-600">📍 ${selectedProduct.delivery}</p>
+                        </div>
+                    </div>
+                `;
+                showModal('orderModal');
+            }
+        }
+
+        function placeOrder() {
+            const address = document.getElementById('orderAddress').value;
+            const city = document.getElementById('orderCity').value;
+            const quantity = document.getElementById('orderQuantity').value;
+            const notes = document.getElementById('orderNotes').value;
+
+            if (!address || !city || !quantity) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+
+            const order = {
+                id: Date.now(),
+                productId: selectedProduct.id,
+                productName: selectedProduct.name,
+                productPrice: selectedProduct.price,
+                productImage: selectedProduct.image,
+                customerName: currentUser.name,
+                customerEmail: currentUser.email,
+                customerPhone: currentUser.phone,
+                address,
+                city,
+                quantity,
+                notes,
+                status: 'Pending Confirmation',
+                orderDate: new Date().toLocaleDateString(),
+                orderTime: new Date().toLocaleTimeString()
+            };
+
+            orders.push(order);
+            localStorage.setItem('orders', JSON.stringify(orders));
+
+            hideModal('orderModal');
+            
+            // Clear form
+            document.getElementById('orderAddress').value = '';
+            document.getElementById('orderCity').value = '';
+            document.getElementById('orderQuantity').value = '1';
+            document.getElementById('orderNotes').value = '';
+            
+            showNotification('🎉 Order placed successfully! We\'ll call you within 30 minutes to confirm.');
+        function trackOrder() {
+            const orderId = document.getElementById('trackOrderId').value.replace('#', '');
+            const phone = document.getElementById('trackPhone').value;
+            
+            if (!orderId || !phone) {
+                showNotification('Please enter both Order ID and Phone Number', 'error');
+                return;
+            }
+            
+            const order = orders.find(o => o.id == orderId && o.customerPhone === phone);
+            
+            if (!order) {
+                showNotification('Order not found. Please check your Order ID and Phone Number.', 'error');
+                return;
+            }
+            
+            displayOrderStatus(order);
+        }
+
+        function displayOrderStatus(order) {
+            document.getElementById('orderStatusDisplay').classList.remove('hidden');
+            document.getElementById('orderIdDisplay').textContent = `Order #${order.id} - ${order.productName}`;
+            
+            // Determine order status based on time
+            const orderTime = new Date(order.orderDate + ' ' + order.orderTime);
+            const now = new Date();
+            const hoursDiff = (now - orderTime) / (1000 * 60 * 60);
+            
+            let status, statusClass, step;
+            
+            if (hoursDiff < 2) {
+                status = 'Order Confirmed';
+                statusClass = 'bg-blue-100 text-blue-800';
+                step = 1;
+            } else if (hoursDiff < 24) {
+                status = 'Preparing Your Order';
+                statusClass = 'bg-yellow-100 text-yellow-800';
+                step = 2;
+            } else if (hoursDiff < 72) {
+                status = 'Shipped';
+                statusClass = 'bg-purple-100 text-purple-800';
+                step = 3;
+            } else {
+                status = 'Delivered';
+                statusClass = 'bg-green-100 text-green-800';
+                step = 4;
+            }
+            
+            document.getElementById('orderStatusBadge').className = `px-4 py-2 rounded-full text-sm font-semibold ${statusClass}`;
+            document.getElementById('orderStatusBadge').textContent = status;
+            
+            // Update progress steps
+            updateProgressSteps(step);
+            
+            // Show order details
+            document.getElementById('trackedOrderDetails').innerHTML = `
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Product Details</h4>
+                    <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-lg">
+                        <img src="${order.productImage}" alt="${order.productName}" class="w-20 h-20 object-cover rounded-lg">
+                        <div>
+                            <p class="font-semibold">${order.productName}</p>
+                            <p class="text-pink-600 font-semibold">${order.productPrice}</p>
+                            <p class="text-sm text-gray-600">Quantity: ${order.quantity}</p>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Delivery Information</h4>
+                    <div class="space-y-2 text-gray-700">
+                        <p><strong>Customer:</strong> ${order.customerName}</p>
+                        <p><strong>Phone:</strong> ${order.customerPhone}</p>
+                        <p><strong>Address:</strong> ${order.address}, ${order.city}</p>
+                        <p><strong>Order Date:</strong> ${order.orderDate} at ${order.orderTime}</p>
+                        ${step >= 3 ? `<p><strong>Tracking ID:</strong> TRK${order.id}${Math.floor(Math.random() * 1000)}</p>` : ''}
+                    </div>
+                </div>
+            `;
+            
+            // Update estimated delivery
+            const deliveryDate = new Date(orderTime);
+            deliveryDate.setDate(deliveryDate.getDate() + (step >= 3 ? 1 : 3));
+            document.getElementById('estimatedDelivery').textContent = 
+                step >= 4 ? 'Delivered!' : `Expected by ${deliveryDate.toLocaleDateString()}`;
+        }
+
+        function updateProgressSteps(currentStep) {
+            // Reset all steps
+            for (let i = 1; i <= 4; i++) {
+                const stepEl = document.getElementById(`step${i}`);
+                const progressEl = document.getElementById(`progress${i}`);
+                
+                if (i <= currentStep) {
+                    stepEl.className = 'w-12 h-12 rounded-full bg-green-500 flex items-center justify-center text-white mb-2';
+                    if (progressEl) progressEl.className = 'h-full bg-green-500 transition-all duration-500 w-full';
+                } else {
+                    stepEl.className = 'w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center text-white mb-2';
+                    if (progressEl) progressEl.className = 'h-full bg-gray-300 transition-all duration-500 w-0';
+                }
+            }
+        }
+
+        function submitReturnRequest() {
+            const orderId = document.getElementById('returnOrderId').value;
+            const phone = document.getElementById('returnPhone').value;
+            const reason = document.getElementById('returnReason').value;
+            const explanation = document.getElementById('returnExplanation').value;
+            
+            if (!orderId || !phone || !reason || !explanation) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+            
+            if (explanation.length < 20) {
+                showNotification('Please provide a more detailed explanation (minimum 20 characters)', 'error');
+                return;
+            }
+            
+            // Create return request
+            const returnRequest = {
+                id: Date.now(),
+                orderId: orderId.replace('#', ''),
+                phone,
+                reason,
+                explanation,
+                requestDate: new Date().toLocaleDateString(),
+                status: 'Under Review',
+                photos: document.getElementById('returnPhotos').files.length
+            };
+            
+            // Save return request
+            let returnRequests = JSON.parse(localStorage.getItem('returnRequests')) || [];
+            returnRequests.push(returnRequest);
+            localStorage.setItem('returnRequests', JSON.stringify(returnRequests));
+            
+            // Clear form
+            document.getElementById('returnOrderId').value = '';
+            document.getElementById('returnPhone').value = '';
+            document.getElementById('returnReason').value = '';
+            document.getElementById('returnExplanation').value = '';
+            document.getElementById('returnPhotos').value = '';
+            
+            showNotification('Return request submitted! We will contact you within 24 hours.', 'success');
+        }
+
+            
+            // Simulate admin notification
+            console.log('New Order Received:', order);
+        }
+
+        function addSampleProducts() {
+            if (products.length === 0) {
+                const sampleProducts = [
+                    {
+                        id: 1,
+                        name: "Premium Silk Dupatta - Royal Blue",
+                        price: "PKR 2,500",
+                        image: "https://images.pexels.com/photos/7679720/pexels-photo-7679720.jpeg?auto=compress&cs=tinysrgb&w=400",
+                        delivery: "Karachi, Lahore, Islamabad",
+                        description: "Pure silk dupatta with intricate embroidery work. Perfect for formal occasions and weddings.",
+                        category: "Silk"
+                    },
+                    {
+                        id: 2,
+                        name: "Cotton Lawn Fabric - Floral Print",
+                        price: "PKR 800",
+                        image: "https://images.pexels.com/photos/6069112/pexels-photo-6069112.jpeg?auto=compress&cs=tinysrgb&w=400",
+                        delivery: "Nationwide",
+                        description: "Soft cotton lawn with beautiful floral prints. Ideal for summer dresses and casual wear.",
+                        category: "Cotton"
+                    },
+                    {
+                        id: 3,
+                        name: "Chiffon Saree - Elegant Pink",
+                        price: "PKR 4,200",
+                        image: "https://images.pexels.com/photos/8148579/pexels-photo-8148579.jpeg?auto=compress&cs=tinysrgb&w=400",
+                        delivery: "Major Cities",
+                        description: "Flowing chiffon saree with delicate border work. Perfect for parties and special events.",
+                        category: "Chiffon"
+                    },
+                    {
+                        id: 4,
+                        name: "Organza Fabric - Golden Shimmer",
+                        price: "PKR 1,800",
+                        image: "https://images.pexels.com/photos/7679721/pexels-photo-7679721.jpeg?auto=compress&cs=tinysrgb&w=400",
+                        delivery: "Karachi, Lahore",
+                        description: "Luxurious organza with golden shimmer effect. Great for formal wear and evening dresses.",
+                        category: "Organza"
+                    },
+                    {
+                        id: 5,
+                        name: "Embroidered Velvet Fabric - Maroon",
+                        price: "PKR 3,500",
+                        image: "https://images.pexels.com/photos/7679722/pexels-photo-7679722.jpeg?auto=compress&cs=tinysrgb&w=400",
+                        delivery: "Major Cities",
+                        description: "Rich velvet fabric with gold embroidery. Perfect for winter formal wear and special occasions.",
+                        category: "Velvet"
+                    },
+                    {
+                        id: 6,
+                        name: "Pure Cotton Cambric - White",
+                        price: "PKR 650",
+                        image: "https://images.pexels.com/photos/6069113/pexels-photo-6069113.jpeg?auto=compress&cs=tinysrgb&w=400",
+                        delivery: "Nationwide",
+                        description: "Crisp white cotton cambric fabric. Ideal for casual shirts and summer clothing.",
+                        category: "Cotton"
+                    }
+                ];
+                
+                products = sampleProducts;
+                localStorage.setItem('products', JSON.stringify(products));
+            }
+        }
+    </script>
+</body>
+</html>
